@@ -1,0 +1,28 @@
+name: Nouvelle fiche composant
+description: Proposer une fiche composant
+title: "Nouvelle fiche composant : "
+labels: [new-component]
+body:
+  - type: input
+    id: manufacturer
+    attributes:
+      label: Fabricant
+    validations:
+      required: true
+  - type: input
+    id: mpn
+    attributes:
+      label: MPN
+    validations:
+      required: true
+  - type: input
+    id: datasheet_url
+    attributes:
+      label: URL de la datasheet
+  - type: textarea
+    id: sheet
+    attributes:
+      label: Fiche
+      render: yaml
+    validations:
+      required: true

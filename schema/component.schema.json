@@ -1,0 +1,1204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:soaktest:component-sheet:1",
+  "title": "SoakTest component sheet",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "object",
+      "properties": {
+        "manufacturer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mpn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "manufacturer",
+        "mpn"
+      ]
+    },
+    "package": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$"
+    },
+    "datasheet": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^https?://"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sha256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "revision": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "url"
+          ]
+        }
+      ]
+    },
+    "programmable": {
+      "type": "boolean"
+    },
+    "pins": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/pin"
+      }
+    },
+    "electrical_model": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "resistor",
+            "capacitor",
+            "inductor",
+            "ferrite",
+            "diode",
+            "zener",
+            "led",
+            "tvs",
+            "mosfet_n",
+            "mosfet_p",
+            "bjt_npn",
+            "bjt_pnp",
+            "linear_regulator",
+            "switching_regulator",
+            "fuse",
+            "ptc",
+            "connector",
+            "crystal",
+            "mcu",
+            "generic_ic",
+            "unknown"
+          ]
+        },
+        "terminals": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/quantity"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "terminals",
+        "params"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "resistor"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "a",
+                  "b"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "a",
+                    "b"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "resistance",
+                  "voltage_max"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "capacitor"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "a",
+                  "b"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "a",
+                    "b"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "capacitance",
+                  "voltage_rating",
+                  "temperature_max"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "inductor"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "a",
+                  "b"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "a",
+                    "b"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "inductance",
+                  "dcr",
+                  "current_rated"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ferrite"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "a",
+                  "b"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "a",
+                    "b"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "dcr",
+                  "current_rated"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "diode"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "anode",
+                  "cathode"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "anode",
+                    "cathode"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "vf",
+                  "current_max",
+                  "vr_max"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "zener"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "anode",
+                  "cathode"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "anode",
+                    "cathode"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "vz",
+                  "vf"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "led"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "anode",
+                  "cathode"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "anode",
+                    "cathode"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "vf",
+                  "current_max",
+                  "vr_max"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "tvs"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "anode",
+                  "cathode"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "anode",
+                    "cathode"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "vrwm",
+                  "vbr",
+                  "vc",
+                  "ipp"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "mosfet_n",
+                  "mosfet_p"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "gate",
+                  "drain",
+                  "source"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "gate",
+                    "drain",
+                    "source"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "vgs_th",
+                  "rds_on",
+                  "id_max",
+                  "vds_max",
+                  "vgs_max"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "bjt_npn",
+                  "bjt_pnp"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "base",
+                  "collector",
+                  "emitter"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "base",
+                    "collector",
+                    "emitter"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "vbe_on",
+                  "vce_sat",
+                  "ic_max",
+                  "vceo_max"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "linear_regulator"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "vin",
+                  "vout",
+                  "gnd"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "vin",
+                    "vout",
+                    "gnd"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "vout",
+                  "dropout",
+                  "i_limit",
+                  "iq"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "switching_regulator"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "vin",
+                  "vout",
+                  "gnd"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "vin",
+                    "vout",
+                    "gnd"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "vout",
+                  "efficiency",
+                  "i_limit"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "fuse"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "a",
+                  "b"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "a",
+                    "b"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "current_rated",
+                  "resistance",
+                  "voltage_rated"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ptc"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "a",
+                  "b"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "a",
+                    "b"
+                  ]
+                }
+              },
+              "params": {
+                "required": [
+                  "i_hold",
+                  "i_trip",
+                  "resistance",
+                  "voltage_max"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "connector"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "maxProperties": 0
+              },
+              "params": {
+                "required": [
+                  "current_per_contact",
+                  "voltage_rated"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "crystal"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "required": [
+                  "x1",
+                  "x2"
+                ],
+                "propertyNames": {
+                  "enum": [
+                    "x1",
+                    "x2"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "mcu",
+                  "generic_ic"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "maxProperties": 0
+              },
+              "params": {
+                "required": [
+                  "supply_current"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "unknown"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terminals": {
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "package_limits": {
+      "type": "object",
+      "properties": {
+        "tj_max": {
+          "$ref": "#/$defs/quantity"
+        },
+        "power_max": {
+          "$ref": "#/$defs/quantity"
+        },
+        "total_current": {
+          "$ref": "#/$defs/quantity"
+        }
+      },
+      "additionalProperties": false
+    },
+    "thermal": {
+      "type": "object",
+      "properties": {
+        "rth_ja": {
+          "$ref": "#/$defs/quantity"
+        },
+        "rth_jc": {
+          "$ref": "#/$defs/quantity"
+        },
+        "rth_jb": {
+          "$ref": "#/$defs/quantity"
+        }
+      },
+      "additionalProperties": false
+    },
+    "failure_modes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/failure_mode"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "generated_by": {
+          "type": "string",
+          "pattern": "^([a-z0-9_-]+:.+|manual-chat|human)$"
+        },
+        "reviewed": {
+          "type": "boolean"
+        },
+        "reviewed_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "created": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "generated_by",
+        "reviewed",
+        "created"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "package",
+    "category",
+    "programmable",
+    "pins",
+    "electrical_model",
+    "provenance"
+  ],
+  "$defs": {
+    "bound": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ref_pin": {
+              "type": "string",
+              "minLength": 1
+            },
+            "offset": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ref_pin",
+            "offset"
+          ]
+        }
+      ]
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "table": {
+              "type": "string"
+            },
+            "figure": {
+              "type": "string"
+            },
+            "section": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "page"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ]
+        }
+      ]
+    },
+    "quantity": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "$ref": "#/$defs/bound"
+        },
+        "typ": {
+          "$ref": "#/$defs/bound"
+        },
+        "max": {
+          "$ref": "#/$defs/bound"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "pin": {
+                "type": "string"
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "pin"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "min"
+                ]
+              },
+              {
+                "required": [
+                  "max"
+                ]
+              }
+            ]
+          }
+        },
+        "otherwise": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "$ref": "#/$defs/bound"
+            },
+            "max": {
+              "$ref": "#/$defs/bound"
+            }
+          },
+          "additionalProperties": false
+        },
+        "derating": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "temp": {
+                "type": "number"
+              },
+              "factor": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "temp",
+              "factor"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source"
+      ]
+    },
+    "pin": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "power_in",
+            "power_out",
+            "ground",
+            "gpio",
+            "analog_in",
+            "analog_out",
+            "digital_in",
+            "digital_out",
+            "passive",
+            "nc"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "voltage": {
+              "$ref": "#/$defs/quantity"
+            },
+            "current_source": {
+              "$ref": "#/$defs/quantity"
+            },
+            "current_sink": {
+              "$ref": "#/$defs/quantity"
+            }
+          },
+          "additionalProperties": false
+        },
+        "modes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "output_high",
+              "output_low",
+              "input",
+              "input_pullup",
+              "input_pulldown",
+              "open_drain",
+              "analog",
+              "dac"
+            ]
+          }
+        },
+        "drive": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "voh": {
+                  "$ref": "#/$defs/quantity"
+                },
+                "vol": {
+                  "$ref": "#/$defs/quantity"
+                },
+                "ioh": {
+                  "$ref": "#/$defs/quantity"
+                },
+                "iol": {
+                  "$ref": "#/$defs/quantity"
+                },
+                "r_pull": {
+                  "$ref": "#/$defs/quantity"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "clamp": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "vf": {
+                  "$ref": "#/$defs/quantity"
+                },
+                "i_inj_max": {
+                  "$ref": "#/$defs/quantity"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "number",
+        "name",
+        "role"
+      ]
+    },
+    "when": {
+      "type": "object",
+      "properties": {
+        "quantity": {
+          "enum": [
+            "pin_voltage",
+            "pin_current",
+            "power",
+            "tj",
+            "current_total",
+            "board_temp"
+          ]
+        },
+        "pin": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            ">",
+            ">=",
+            "<",
+            "<="
+          ]
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "quantity",
+        "op",
+        "value"
+      ],
+      "if": {
+        "properties": {
+          "quantity": {
+            "enum": [
+              "pin_voltage",
+              "pin_current"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "pin"
+        ]
+      }
+    },
+    "failure_mode": {
+      "type": "object",
+      "properties": {
+        "condition": {
+          "type": "string"
+        },
+        "consequence": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "warning",
+            "danger",
+            "critical"
+          ]
+        },
+        "hazards": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "short_circuit",
+              "fire",
+              "smoke",
+              "explosion",
+              "degradation",
+              "thermal_runaway",
+              "arc"
+            ]
+          }
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "condition",
+        "consequence",
+        "severity",
+        "hazards",
+        "source"
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+# Test fixture: values illustrate the format and are NOT checked against the datasheet.
+schema_version: 1
+id: {manufacturer: "Texas Instruments", mpn: "LM1117IMP-3.3", aliases: ["LM1117-3.3"]}
+package: SOT-223
+category: regulator.linear
+datasheet: {url: "https://www.ti.com/lit/ds/symlink/lm1117.pdf", sha256: null, revision: "SNOS412P"}
+programmable: false
+pins:
+  - {number: "1", name: GND, role: ground}
+  - {number: "2", name: VOUT, role: power_out}
+  - number: "3"
+    name: VIN
+    role: power_in
+    limits:
+      voltage: {min: null, max: 20, source: {page: 4, table: "Absolute Maximum Ratings"}}
+  - {number: "4", name: VOUT, role: power_out}
+electrical_model:
+  type: linear_regulator
+  terminals: {vin: "3", vout: "2", gnd: "1"}
+  params:
+    vout: {min: 3.235, typ: 3.3, max: 3.365, source: {page: 5, table: "Electrical Characteristics"}}
+    dropout: {typ: 1.1, max: 1.2, source: {page: 5, table: "Electrical Characteristics"}}
+    i_limit: {min: 0.8, source: {page: 5, table: "Electrical Characteristics"}}
+    iq: {max: 0.01, source: {page: 5, table: "Electrical Characteristics"}}
+package_limits:
+  tj_max: {max: 125, source: {page: 4, table: "Absolute Maximum Ratings"}}
+  power_max: {source: null}
+thermal:
+  rth_ja: {typ: 61.6, source: {page: 4, table: "Thermal Information"}}
+failure_modes:
+  - condition: "Vin > 20 V"
+    consequence: "Destruction du régulateur, court-circuit Vin–GND possible"
+    severity: critical
+    hazards: [short_circuit, fire]
+    source: {page: 4}
+    when: {quantity: pin_voltage, pin: "3", op: ">", value: 20}
+provenance: {generated_by: human, reviewed: false, reviewed_by: [], created: "2026-12-03"}

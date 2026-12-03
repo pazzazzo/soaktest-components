@@ -1,0 +1,23 @@
+schema_version: 1
+id: {manufacturer: Generic, mpn: resistor-1206}
+package: "1206"
+category: resistor.thick_film
+datasheet: null
+programmable: false
+pins:
+  - {number: "1", name: "1", role: passive}
+  - {number: "2", name: "2", role: passive}
+electrical_model:
+  type: resistor
+  terminals: {a: "1", b: "2"}
+  params:
+    resistance: {source: null}        # filled from the component Value at resolution (Task 8)
+    voltage_max: {max: 200, source: {note: "Résistance couche épaisse générique 1206 : valeur typique des séries courantes"}}
+package_limits:
+  power_max:
+    max: 0.25
+    source: {note: "Résistance couche épaisse générique 1206 : valeur typique des séries courantes"}
+    derating: [{temp: 70, factor: 1.0}, {temp: 155, factor: 0.0}]
+  tj_max: {max: 155, source: {note: "Résistance couche épaisse générique : température max typique"}}
+failure_modes: []
+provenance: {generated_by: human, reviewed: true, reviewed_by: [soaktest-maintainers], created: "2026-12-03"}

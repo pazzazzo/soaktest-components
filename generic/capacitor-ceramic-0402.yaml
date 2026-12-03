@@ -1,0 +1,18 @@
+schema_version: 1
+id: {manufacturer: Generic, mpn: capacitor-ceramic-0402}
+package: "0402"
+category: capacitor.ceramic
+datasheet: null
+programmable: false
+pins:
+  - {number: "1", name: "1", role: passive}
+  - {number: "2", name: "2", role: passive}
+electrical_model:
+  type: capacitor
+  terminals: {a: "1", b: "2"}
+  params:
+    capacitance: {source: null}
+    voltage_rating: {source: null}
+    temperature_max: {source: null}
+failure_modes: []
+provenance: {generated_by: human, reviewed: true, reviewed_by: [soaktest-maintainers], created: "2026-12-03"}
